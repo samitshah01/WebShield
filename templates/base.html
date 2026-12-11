@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Web Shield security testing lab" />
+    <title>{% block title %}Web Shield{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/site.css' %}" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-wrap">
+        <a class="brand" href="{% url 'search' %}"><span class="brand-mark">W</span> Web Shield</a>
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="{% url 'search' %}">Explore</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'edit_profile' user.profile.id %}">Profile</a>
+            <a href="{% url 'change_password' %}">Account</a>
+            {% if user.is_staff %}<a href="{% url 'admin_index' %}">Admin</a>{% endif %}
+            <a class="nav-cta" href="{% url 'logout' %}">Sign out</a>
+          {% else %}
+            <a href="{% url 'login' %}">Sign in</a>
+            <a class="nav-cta" href="{% url 'register' %}">Create account</a>
+          {% endif %}
+        </nav>
+      </div>
+    </header>
+    <main class="container page-shell">
+      {% if messages %}{% for message in messages %}<div class="notice">{{ message }}</div>{% endfor %}{% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="site-footer"><div class="container">Web Shield <span>•</span> isolated security lab</div></footer>
+  </body>
+</html>

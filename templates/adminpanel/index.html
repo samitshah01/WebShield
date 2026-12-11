@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}Admin panel · Web Shield{% endblock %}
+{% block content %}
+  <div class="page-intro"><div class="eyebrow">Staff workspace</div><h1>Admin panel</h1><p class="muted">Review the fictional users and moderate comments.</p></div>
+  <div class="admin-grid"><section class="card table-card"><div class="section-heading"><h2>Users</h2><span class="pill">{{ users|length }}</span></div>{% for user in users %}<div class="user-row"><div class="comment-avatar">{{ user.username|first|upper }}</div><div><strong>{{ user.username }}</strong><small>{{ user.email }}</small></div>{% if user.is_staff %}<span class="status">Staff</span>{% endif %}</div>{% empty %}<p class="muted">No users yet.</p>{% endfor %}</section><section class="card table-card"><div class="section-heading"><h2>Comments</h2><span class="pill">{{ comments|length }}</span></div>{% for comment in comments %}<div class="moderation-row"><div><strong>{{ comment.author.username }}</strong><p>{{ comment.body|truncatewords:16 }}</p></div><a class="danger-link" href="{% url 'delete_comment' comment.id %}">Delete</a></div>{% empty %}<p class="muted">No comments yet.</p>{% endfor %}</section></div>
+{% endblock %}

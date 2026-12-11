@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · Web Shield{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'search' %}">← Back to posts</a>
+  <article class="detail-card card"><div class="post-meta">{{ post.author.username }} <span>·</span> {{ post.created_at|date:"F j, Y" }}</div><h1>{{ post.title }}</h1><div class="post-body">{{ post.body|linebreaks }}</div></article>
+  <section class="comments-section"><div class="section-heading"><h2>Comments</h2><span class="pill">{{ comments|length }}</span></div>
+    {% for comment in comments %}<article class="comment card"><div class="comment-avatar">{{ comment.author.username|first|upper }}</div><div><div class="comment-meta"><strong>{{ comment.author.username }}</strong><span>{{ comment.created_at|date:"M j, Y · g:i A" }}</span></div><p>{% if baseline %}{{ comment.body|safe }}{% else %}{{ comment.body }}{% endif %}</p></div></article>{% empty %}<p class="muted">Be the first to comment.</p>{% endfor %}
+    {% if user.is_authenticated %}<form method="post" class="comment-form card">{% csrf_token %}<label for="comment-body">Add a comment</label><textarea id="comment-body" name="body" rows="4" placeholder="Share your thoughts…" required></textarea><button class="button button-primary" type="submit">Post comment</button></form>{% else %}<div class="notice">Please <a href="{% url 'login' %}">sign in</a> to join the conversation.</div>{% endif %}
+  </section>
+{% endblock %}
