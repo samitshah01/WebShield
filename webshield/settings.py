@@ -2,11 +2,31 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = os.getenv("SECRET_KEY", "development-only-key")
-DEBUG = True
-ALLOWED_HOSTS = ["*"]
 VARIANT = os.getenv("SECURITY_VARIANT", "secured").lower()
 BASELINE = VARIANT == "baseline"
+
+DEBUG = os.getenv("DEBUG", "true").lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
+SECRET_KEY = os.getenv(
+    "SECRET_KEY",
+    "webshield-local-development-key-change-before-deployment-2026",
+)
+if BASELINE:
+    ALLOWED_HOSTS = ["*"]
+else:
+    configured_hosts = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost")
+    ALLOWED_HOSTS = [host.strip() for host in configured_hosts.split(",") if host.strip()]
+
+SECURE_COOKIES = os.getenv("SECURE_COOKIES", "false" if DEBUG else "true").lower() in {
+    "1",
+    "true",
+    "yes",
+    "on",
+}
 INSTALLED_APPS = [
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -64,12 +84,17 @@ else:
             "NAME": BASE_DIR / os.getenv("SQLITE_NAME", "db.sqlite3"),
         }
     }
-AUTH_PASSWORD_VALIDATORS = []
-PASSWORD_HASHERS = (
-    ["accounts.hashers.UnsaltedMD5PasswordHasher"]
-    if BASELINE
-    else ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
-)
+if BASELINE:
+    AUTH_PASSWORD_VALIDATORS = []
+    PASSWORD_HASHERS = ["accounts.hashers.UnsaltedMD5PasswordHasher"]
+else:
+    AUTH_PASSWORD_VALIDATORS = [
+        {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+        {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 10}},
+        {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+        {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+    ]
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher"]
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "Asia/Katmandu"
 USE_I18N = True
@@ -81,5 +106,18 @@ LOGIN_URL = "/login/"
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 365 if BASELINE else 7200
 SESSION_COOKIE_HTTPONLY = False if BASELINE else True
 SESSION_COOKIE_SAMESITE = None if BASELINE else "Lax"
+SESSION_COOKIE_SECURE = False if BASELINE else SECURE_COOKIES
+CSRF_COOKIE_SECURE = False if BASELINE else SECURE_COOKIES
+CSRF_COOKIE_SAMESITE = None if BASELINE else "Lax"
 X_FRAME_OPTIONS = "DENY" if not BASELINE else "SAMEORIGIN"
 SECURE_CONTENT_TYPE_NOSNIFF = not BASELINE
+SECURE_REFERRER_POLICY = "no-referrer" if not BASELINE else None
+SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin" if not BASELINE else None
+SECURE_SSL_REDIRECT = (
+    os.getenv("SECURE_SSL_REDIRECT", "false").lower() in {"1", "true", "yes", "on"}
+    if not BASELINE
+    else False
+)
+SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0")) if not BASELINE else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not BASELINE and SECURE_HSTS_SECONDS > 0
+SECURE_HSTS_PRELOAD = not BASELINE and SECURE_HSTS_SECONDS > 0
