@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Explore posts · Web Shield{% endblock %}
 {% block content %}
-  <section class="hero"><div><div class="eyebrow">Security testing lab</div><h1>Explore the shield.</h1><p>Search fictional posts, leave comments, and compare the two security variants.</p></div><div class="hero-orb">✦</div></section>
+  <section class="hero"><div><div class="eyebrow">Security testing lab</div><h1>Explore the shield.</h1><p>Search fictional posts, leave comments, and compare the two security variants.</p></div><div class="hero-orb"></div></section>
   <section class="search-panel card"><form method="get" class="search-form"><label class="sr-only" for="query">Search posts</label><input id="query" name="q" value="{{ query }}" placeholder="Search posts by title or keyword…" autofocus /><button class="button button-primary" type="submit">Search</button></form></section>
   {% if query %}<div class="result-heading"><h2>Results for: {% if baseline %}{{ query|safe }}{% else %}{{ query }}{% endif %}</h2><span class="pill">{{ posts|length }} result{{ posts|length|pluralize }}</span></div>{% else %}<div class="result-heading"><h2>Latest posts</h2></div>{% endif %}
   <section class="post-grid">{% for post in posts %}<article class="post-card card"><div class="post-meta">{{ post.author.username }} <span>·</span> {{ post.created_at|date:"M j, Y" }}</div><h3><a href="{% url 'detail' post.id %}">{{ post.title }}</a></h3><p>{{ post.body|truncatewords:30 }}</p><a class="read-more" href="{% url 'detail' post.id %}">Read post →</a></article>{% empty %}<div class="empty-state card"><div class="empty-icon">⌕</div><h2>No posts found</h2><p>Try a different keyword or browse all posts.</p></div>{% endfor %}</section>
