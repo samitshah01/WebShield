@@ -2,10 +2,10 @@ from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.hashers import check_password
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
-from .forms import LoginForm, PasswordForm, RegisterForm
+from .forms import LoginForm, PasswordForm, ProfileForm, RegisterForm
 from .models import Profile
 
 User = get_user_model()
@@ -55,6 +55,8 @@ def login_view(request):
 
 
 def logout_view(request):
+    if not settings.BASELINE and request.method != "POST":
+        return HttpResponseNotAllowed(["POST"])
     logout(request)
     return redirect("login")
 
@@ -64,6 +66,12 @@ def edit_profile(request, profile_id):
     profile = get_object_or_404(Profile, pk=profile_id)
     if not settings.BASELINE and profile.user_id != request.user.id:
         return HttpResponseForbidden("Forbidden")
+    if not settings.BASELINE:
+        form = ProfileForm(request.POST or None, instance=profile)
+        if request.method == "POST" and form.is_valid():
+            form.save()
+            return redirect("edit_profile", profile_id=profile.id)
+        return render(request, "accounts/profile.html", {"form": form, "profile": profile})
     if request.method == "POST":
         profile.display_name = request.POST.get("display_name", "")
         profile.bio = request.POST.get("bio", "")
@@ -75,7 +83,7 @@ def edit_profile(request, profile_id):
 @login_required
 @baseline_csrf_exempt
 def change_password(request):
-    form = PasswordForm(request.POST or None)
+    form = PasswordForm(request.POST or None, user=request.user)
     if (
         request.method == "POST"
         and form.is_valid()

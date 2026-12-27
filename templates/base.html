@@ -18,7 +18,7 @@
             <a href="{% url 'edit_profile' user.profile.id %}">Profile</a>
             <a href="{% url 'change_password' %}">Account</a>
             {% if user.is_staff %}<a href="{% url 'admin_index' %}">Admin</a>{% endif %}
-            <a class="nav-cta" href="{% url 'logout' %}">Sign out</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-cta" type="submit">Sign out</button></form>
           {% else %}
             <a href="{% url 'login' %}">Sign in</a>
             <a class="nav-cta" href="{% url 'register' %}">Create account</a>

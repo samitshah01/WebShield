@@ -3,8 +3,8 @@
 {% block content %}
   <section class="narrow-card card"><div class="eyebrow">Your profile</div><h1>Make it yours</h1><p class="muted">Update the details other lab users can see.</p>
     <form method="post" class="form-stack">{% csrf_token %}
-      <div class="field"><label for="display-name">Display name</label><input id="display-name" name="display_name" value="{{ profile.display_name }}" required /></div>
-      <div class="field"><label for="bio">Bio</label><textarea id="bio" name="bio" rows="6" placeholder="Tell people a little about yourself">{{ profile.bio }}</textarea></div>
+      {% if form %}{{ form.non_field_errors }}{% for field in form %}<div class="field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>{% endfor %}{% else %}<div class="field"><label for="display-name">Display name</label><input id="display-name" name="display_name" value="{{ profile.display_name }}" required /></div>
+      <div class="field"><label for="bio">Bio</label><textarea id="bio" name="bio" rows="6" placeholder="Tell people a little about yourself">{{ profile.bio }}</textarea></div>{% endif %}
       <button class="button button-primary" type="submit">Save profile</button>
     </form>
   </section>
