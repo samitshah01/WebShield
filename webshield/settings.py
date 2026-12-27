@@ -20,6 +20,13 @@ if BASELINE:
 else:
     configured_hosts = os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost")
     ALLOWED_HOSTS = [host.strip() for host in configured_hosts.split(",") if host.strip()]
+    configured_origins = os.getenv(
+        "CSRF_TRUSTED_ORIGINS",
+        "http://127.0.0.1:8000,http://localhost:8000",
+    )
+    CSRF_TRUSTED_ORIGINS = [
+        origin.strip() for origin in configured_origins.split(",") if origin.strip()
+    ]
 
 SECURE_COOKIES = os.getenv("SECURE_COOKIES", "false" if DEBUG else "true").lower() in {
     "1",
