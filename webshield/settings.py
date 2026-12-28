@@ -1,7 +1,10 @@
 import os
 from pathlib import Path
 
+from dotenv import load_dotenv
+
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / ".env")
 VARIANT = os.getenv("SECURITY_VARIANT", "secured").lower()
 BASELINE = VARIANT == "baseline"
 
@@ -27,6 +30,14 @@ else:
     CSRF_TRUSTED_ORIGINS = [
         origin.strip() for origin in configured_origins.split(",") if origin.strip()
     ]
+    # Some local browser previews submit with an opaque (null) origin. This is
+    # opt-in for local development only and must remain disabled in deployment.
+    ALLOW_NULL_ORIGIN = DEBUG and os.getenv("ALLOW_NULL_ORIGIN", "false").lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
 
 SECURE_COOKIES = os.getenv("SECURE_COOKIES", "false" if DEBUG else "true").lower() in {
     "1",
@@ -49,6 +60,7 @@ MIDDLEWARE = [
     "webshield.security.SecurityHeadersMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
+    "webshield.security.LocalNullOriginMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
